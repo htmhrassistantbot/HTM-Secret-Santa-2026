@@ -213,43 +213,38 @@ function callAPI(action, callback) {
   document.body.appendChild(script);
 }
 
+
 // ==========================================
-// BACKGROUND MUSIC
+// BACKGROUND MUSIC - AUTOPLAY
 // ==========================================
 
 const music = document.getElementById('bgMusic');
 const musicButton = document.getElementById('musicToggle');
 
 let musicPlaying = false;
+let musicStarted = false;
 
 function playMusic() {
-
   music.volume = 0.35;
 
   music.play().then(() => {
-
     musicPlaying = true;
+    musicStarted = true;
     musicButton.textContent = "♫ MUSIC ON — CLICK TO TURN OFF";
-
   }).catch(error => {
-
     musicPlaying = false;
-    musicButton.textContent = "♫ PLAY CHRISTMAS MUSIC";
-
-    console.error("Music error:", error);
+    musicButton.textContent = "♫ TAP TO PLAY CHRISTMAS MUSIC";
+    console.log("Autoplay blocked. Waiting for user interaction.");
   });
 }
 
 function stopMusic() {
-
   music.pause();
   musicPlaying = false;
-
   musicButton.textContent = "♫ MUSIC OFF — CLICK TO PLAY";
 }
 
 function toggleMusic() {
-
   if (musicPlaying) {
     stopMusic();
   } else {
@@ -258,22 +253,35 @@ function toggleMusic() {
 }
 
 function initMusic() {
-
   music.volume = 0.35;
   music.load();
 
-  music.play().then(() => {
+  // Attempt autoplay immediately.
+  playMusic();
 
-    musicPlaying = true;
-    musicButton.textContent = "♫ MUSIC ON — CLICK TO TURN OFF";
+  // Retry when visitor first interacts with the page.
+  const startOnInteraction = () => {
+    if (!musicPlaying && !musicStarted) {
+      playMusic();
+    }
+  };
 
-  }).catch(error => {
+  document.addEventListener(
+    'click',
+    startOnInteraction,
+    { passive: true }
+  );
 
-    musicPlaying = false;
-    musicButton.textContent = "♫ TAP TO PLAY CHRISTMAS MUSIC";
+  document.addEventListener(
+    'touchstart',
+    startOnInteraction,
+    { passive: true }
+  );
 
-    console.log("Browser blocked automatic music playback:", error);
-  });
+  document.addEventListener(
+    'keydown',
+    startOnInteraction
+  );
 }
 
 // ==========================================
