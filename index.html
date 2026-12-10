@@ -611,6 +611,9 @@ function initMusic() {
   music.volume = 0.35;
   music.muted = false;
 
+  // Allow retry if browser blocks autoplay.
+  musicRetryEnabled = true;
+
   music.play().then(() => {
 
     musicPlaying = true;
@@ -621,6 +624,7 @@ function initMusic() {
   }).catch(error => {
 
     musicPlaying = false;
+    musicRetryEnabled = true;
 
     updateMusicButton("♫ MUSIC READY — TAP ANYWHERE");
 
@@ -629,8 +633,6 @@ function initMusic() {
   });
 }
 
-// Retry music on the first visitor interaction.
-// The browser may permit playback after this interaction.
 function startMusicAfterInteraction() {
 
   if (!musicRetryEnabled || musicPlaying) return;
@@ -644,15 +646,18 @@ function startMusicAfterInteraction() {
 
   }).catch(error => {
 
+    musicPlaying = false;
     console.log("Music still blocked by browser:", error);
 
   });
 }
 
 document.addEventListener("click", startMusicAfterInteraction);
-document.addEventListener("touchstart", startMusicAfterInteraction, {passive:true});
-document.addEventListener("keydown", startMusicAfterInteraction);
+document.addEventListener("touchstart", startMusicAfterInteraction, {
+  passive: true
+});
 
+document.addEventListener("keydown", startMusicAfterInteraction);
 // ==========================================
 // ERROR HANDLING
 // ==========================================
