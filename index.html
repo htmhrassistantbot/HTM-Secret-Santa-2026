@@ -141,6 +141,12 @@ button:disabled{opacity:.6;cursor:wait}
 
       <div class="resultName" id="recipient"></div>
 
+<div class="detailsLabel" style="margin-top:15px">
+  RECIPIENT DEPARTMENT
+</div>
+
+<div class="resultDepartment" id="recipientDepartment"></div>
+
       <div class="sub">
         Keep it secret. Make their Christmas magical!
       </div>
@@ -303,7 +309,7 @@ function fail(message) {
 // SHOW ALREADY REVEALED RESULT
 // ==========================================
 
-function showResult(recipient) {
+function showResult(recipient, recipientDepartment) {
 
   if (!participantData) return;
 
@@ -313,7 +319,11 @@ function showResult(recipient) {
   document.getElementById('participantDepartment').textContent =
     participantData.department || 'Not specified';
 
-  document.getElementById('recipient').textContent = recipient;
+  document.getElementById('recipient').textContent =
+    recipient;
+
+  document.getElementById('recipientDepartment').textContent =
+    recipientDepartment || 'Not specified';
 
   document.getElementById('story').style.display = 'none';
   document.getElementById('giftArea').style.display = 'none';
@@ -353,7 +363,7 @@ function init() {
     // If the participant has already revealed their recipient,
     // show the same recipient without revealing again.
     if (data.revealed && data.recipient) {
-      showResult(data.recipient);
+      showResult(data.recipient, data.recipientDepartment);
       return;
     }
 
@@ -408,7 +418,7 @@ function reveal() {
     }
 
     // Display the assigned recipient.
-    showResult(data.recipient);
+    showResult(data.recipient, data.recipientDepartment);
 
   });
 }
