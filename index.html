@@ -438,6 +438,7 @@ let participantData = null;
 // JSONP API CONNECTION
 // ==========================================
 
+
 function callAPI(action, callback) {
 
   const callbackName = "secretSantaCallback_" + Date.now();
@@ -445,16 +446,39 @@ function callAPI(action, callback) {
   const script = document.createElement("script");
 
   let finished = false;
+  let timer = null;
 
   const cleanup = () => {
     if (finished) return;
+
     finished = true;
+
+    if (timer) {
+      clearTimeout(timer);
+    }
+
     delete window[callbackName];
     script.remove();
   };
 
   window[callbackName] = function(data) {
+
     cleanup();
+
+    // Temporary diagnostic for Safari
+    if (action === "participant") {
+      if (data && data.valid === true) {
+        alert("SUCCESS: Safari connected to Apps Script and the token was found.");
+      } else {
+        alert(
+          "SERVER RESPONSE: " +
+          (data && data.message
+            ? data.message
+            : "Token not found by the server.")
+        );
+      }
+    }
+
     callback(data);
   };
 
@@ -467,17 +491,54 @@ function callAPI(action, callback) {
     "&callback=" + encodeURIComponent(callbackName);
 
   script.onerror = function() {
+
+    if (finished) return;
+
     cleanup();
 
+    alert("CONNECTION ERROR: Safari could not load the Apps Script response.");
+
     callback({
-      success:false,
-      valid:false,
-      message:"Unable to connect to the Secret Santa server."
+      success: false,
+      valid: false,
+      message: "Unable to connect to the Secret Santa server."
     });
   };
 
+  script.onload = function() {
+
+    if (finished) return;
+
+    cleanup();
+
+    alert("RESPONSE ERROR: Apps Script loaded, but its JSONP callback did not execute.");
+
+    callback({
+      success: false,
+      valid: false,
+      message: "The server response could not be processed."
+    });
+  };
+
+  timer = setTimeout(function() {
+
+    if (finished) return;
+
+    cleanup();
+
+    alert("TIMEOUT: Safari did not receive a response from Apps Script within 15 seconds.");
+
+    callback({
+      success: false,
+      valid: false,
+      message: "Secret Santa server timed out."
+    });
+
+  }, 15000);
+
   document.body.appendChild(script);
 }
+
 
 // ==========================================
 // BACKGROUND MUSIC
