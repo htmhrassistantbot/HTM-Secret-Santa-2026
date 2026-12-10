@@ -1,292 +1,59 @@
 
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
+<base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HTM Secret Santa 2026</title>
+<title>Secret Santa</title>
 
 <style>
-:root {
-  --pine:#12382b;
-  --night:#081d19;
-  --gold:#f5d78e;
-  --red:#b52e35;
-}
+:root{--pine:#12382b;--night:#081d19;--gold:#f5d78e;--red:#b52e35}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px;color:#fff;
+font-family:Georgia,serif;background:radial-gradient(ellipse at top,#315b46 0%,#102c22 55%,#071914 100%)}
+.wrap{width:min(680px,100%);text-align:center}
+.kicker{font:700 11px Arial,sans-serif;letter-spacing:.25em;color:var(--gold)}
+h1{font-size:clamp(34px,8vw,56px);color:var(--gold);margin:10px 0}
+.sub{font:14px/1.5 Arial,sans-serif;color:#e7e5d9}
+.card{margin-top:22px;padding:14px;border:1px solid #f5d78e88;border-radius:24px;background:#071b16aa;box-shadow:0 20px 60px #0007}
+.scene{height:350px;position:relative;overflow:hidden;border-radius:16px;
+background:linear-gradient(#102c48 0%,#284b55 58%,#694a37 58%,#38271f 100%)}
+.moon{position:absolute;right:12%;top:9%;width:52px;height:52px;border-radius:50%;background:#fff0c3;box-shadow:0 0 35px #fff9}
+.window{position:absolute;left:6%;top:8%;width:32%;height:49%;border:9px solid #563a2b;background:linear-gradient(#18384c,#42616a);box-shadow:inset 0 0 0 3px #c29a5c}
+.window:before,.window:after{content:"";position:absolute;background:#c29a5c}
+.window:before{width:4px;height:100%;left:50%}
+.window:after{height:4px;width:100%;top:50%}
+.tree{position:absolute;left:39%;bottom:0;font-size:115px;filter:drop-shadow(0 5px 5px #0008)}
+.fireplace{position:absolute;right:5%;bottom:0;width:34%;height:43%;background:#79513a;border:9px solid #422d23;border-bottom:0;border-radius:9px 9px 0 0}
+.fire{position:absolute;bottom:0;left:25%;width:50%;height:65%;background:radial-gradient(ellipse at bottom,#fff0a5 0,#f48b36 40%,transparent 73%);animation:flicker .65s infinite alternate}
+.sock{position:absolute;right:16%;top:12%;font-size:45px;filter:drop-shadow(0 3px 5px #0008)}
+.santa{position:absolute;left:-90px;bottom:23%;z-index:5;font-size:65px;animation:santaWalk 8s ease-in-out forwards}
+.gift{position:absolute;right:16%;bottom:12%;font-size:54px;opacity:0;transform:scale(.2);animation:giftAppear 8s forwards}
+.snow{position:absolute;inset:-40px;pointer-events:none;opacity:.65;background-image:
+radial-gradient(#fff 1px,transparent 1.8px),radial-gradient(#fff 1px,transparent 1.8px);
+background-size:38px 38px,61px 61px;background-position:0 0,20px 15px;animation:snow 5s linear infinite}
+@keyframes santaWalk{0%{left:-90px;bottom:23%}15%{left:16%;bottom:23%}22%{left:16%;bottom:25%}43%{left:48%;bottom:23%}50%{left:48%;bottom:25%}63%{left:70%;bottom:23%}75%{left:76%;bottom:75%;transform:rotate(-8deg) scale(.8)}100%{left:115%;bottom:120%;transform:rotate(-15deg) scale(.45)}}
+@keyframes giftAppear{0%,48%{opacity:0;transform:scale(.2)}57%{opacity:1;transform:scale(1.18)}68%,100%{opacity:1;transform:scale(1)}}
+@keyframes snow{to{background-position:0 300px,20px 315px}}
+@keyframes flicker{to{transform:scaleY(.78);opacity:.8}}
+@keyframes floatGift{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
 
-* {
-  box-sizing:border-box;
-}
+.giftButton{display:none;margin:18px auto 6px;border:0;border-radius:18px;padding:10px 22px;background:transparent;color:white;cursor:pointer}
+.giftButton .bigGift{display:block;font-size:86px;filter:drop-shadow(0 0 16px #f7d77a99);animation:floatGift 1.8s ease-in-out infinite}
+.giftButton span:last-child{display:inline-block;background:linear-gradient(120deg,#ffe8a8,#c58c37);color:#321c0a;border-radius:99px;padding:13px 22px;font:700 13px Arial,sans-serif;letter-spacing:.05em}
 
-body {
-  margin:0;
-  min-height:100vh;
-  display:grid;
-  place-items:center;
-  padding:18px;
-  color:#fff;
-  font-family:Georgia,serif;
-  background:radial-gradient(ellipse at top,#315b46 0%,#102c22 55%,#071914 100%);
-}
+.result{display:none;padding:28px 8px 16px;animation:reveal .7s ease-out}
+.resultName{font-size:clamp(38px,10vw,66px);font-weight:bold;color:var(--gold);margin:12px 0;overflow-wrap:anywhere}
+.resultDepartment{font:16px Arial,sans-serif;color:#e7e5d9;margin:8px 0 25px;overflow-wrap:anywhere}
+.detailsLabel{font:700 11px Arial,sans-serif;letter-spacing:.2em;color:var(--gold)}
+.recipientLabel{margin-top:25px}
+@keyframes reveal{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
 
-.wrap {
-  width:min(680px,100%);
-  text-align:center;
-}
+.error{display:none;color:#ffd1d1;font:14px Arial,sans-serif;padding:15px}
+.note{font:11px Arial,sans-serif;color:#c7d6cd;margin-top:16px}
 
-.kicker {
-  font:700 11px Arial,sans-serif;
-  letter-spacing:.25em;
-  color:var(--gold);
-}
-
-h1 {
-  font-size:clamp(34px,8vw,56px);
-  color:var(--gold);
-  margin:10px 0;
-}
-
-.sub {
-  font:14px/1.5 Arial,sans-serif;
-  color:#e7e5d9;
-}
-
-.card {
-  margin-top:22px;
-  padding:14px;
-  border:1px solid #f5d78e88;
-  border-radius:24px;
-  background:#071b16aa;
-  box-shadow:0 20px 60px #0007;
-}
-
-.scene {
-  height:350px;
-  position:relative;
-  overflow:hidden;
-  border-radius:16px;
-  background:linear-gradient(#102c48 0%,#284b55 58%,#694a37 58%,#38271f 100%);
-}
-
-.moon {
-  position:absolute;
-  right:12%;
-  top:9%;
-  width:52px;
-  height:52px;
-  border-radius:50%;
-  background:#fff0c3;
-  box-shadow:0 0 35px #fff9;
-}
-
-.window {
-  position:absolute;
-  left:6%;
-  top:8%;
-  width:32%;
-  height:49%;
-  border:9px solid #563a2b;
-  background:linear-gradient(#18384c,#42616a);
-  box-shadow:inset 0 0 0 3px #c29a5c;
-}
-
-.window:before,
-.window:after {
-  content:"";
-  position:absolute;
-  background:#c29a5c;
-}
-
-.window:before {
-  width:4px;
-  height:100%;
-  left:50%;
-}
-
-.window:after {
-  height:4px;
-  width:100%;
-  top:50%;
-}
-
-.tree {
-  position:absolute;
-  left:39%;
-  bottom:0;
-  font-size:115px;
-  filter:drop-shadow(0 5px 5px #0008);
-}
-
-.fireplace {
-  position:absolute;
-  right:5%;
-  bottom:0;
-  width:34%;
-  height:43%;
-  background:#79513a;
-  border:9px solid #422d23;
-  border-bottom:0;
-  border-radius:9px 9px 0 0;
-}
-
-.fire {
-  position:absolute;
-  bottom:0;
-  left:25%;
-  width:50%;
-  height:65%;
-  background:radial-gradient(ellipse at bottom,#fff0a5 0,#f48b36 40%,transparent 73%);
-  animation:flicker .65s infinite alternate;
-}
-
-.sock {
-  position:absolute;
-  right:16%;
-  top:12%;
-  font-size:45px;
-  filter:drop-shadow(0 3px 5px #0008);
-}
-
-.santa {
-  position:absolute;
-  left:-90px;
-  bottom:23%;
-  z-index:5;
-  font-size:65px;
-  animation:santaWalk 8s ease-in-out forwards;
-}
-
-.gift {
-  position:absolute;
-  right:16%;
-  bottom:12%;
-  font-size:54px;
-  opacity:0;
-  transform:scale(.2);
-  animation:giftAppear 8s forwards;
-}
-
-.snow {
-  position:absolute;
-  inset:-40px;
-  pointer-events:none;
-  opacity:.65;
-  background-image:
-    radial-gradient(#fff 1px,transparent 1.8px),
-    radial-gradient(#fff 1px,transparent 1.8px);
-  background-size:38px 38px,61px 61px;
-  background-position:0 0,20px 15px;
-  animation:snow 5s linear infinite;
-}
-
-@keyframes santaWalk {
-  0%{left:-90px;bottom:23%}
-  15%{left:16%;bottom:23%}
-  22%{left:16%;bottom:25%}
-  43%{left:48%;bottom:23%}
-  50%{left:48%;bottom:25%}
-  63%{left:70%;bottom:23%}
-  75%{left:76%;bottom:75%;transform:rotate(-8deg) scale(.8)}
-  100%{left:115%;bottom:120%;transform:rotate(-15deg) scale(.45)}
-}
-
-@keyframes giftAppear {
-  0%,48%{opacity:0;transform:scale(.2)}
-  57%{opacity:1;transform:scale(1.18)}
-  68%,100%{opacity:1;transform:scale(1)}
-}
-
-@keyframes snow {
-  to{background-position:0 300px,20px 315px}
-}
-
-@keyframes flicker {
-  to{transform:scaleY(.78);opacity:.8}
-}
-
-@keyframes floatGift {
-  0%,100%{transform:translateY(0) rotate(-2deg)}
-  50%{transform:translateY(-12px) rotate(2deg)}
-}
-
-.giftButton {
-  display:none;
-  margin:18px auto 6px;
-  border:0;
-  border-radius:18px;
-  padding:10px 22px;
-  background:transparent;
-  color:white;
-  cursor:pointer;
-}
-
-.giftButton .bigGift {
-  display:block;
-  font-size:86px;
-  filter:drop-shadow(0 0 16px #f7d77a99);
-  animation:floatGift 1.8s ease-in-out infinite;
-}
-
-.giftButton span:last-child {
-  display:inline-block;
-  background:linear-gradient(120deg,#ffe8a8,#c58c37);
-  color:#321c0a;
-  border-radius:99px;
-  padding:13px 22px;
-  font:700 13px Arial,sans-serif;
-  letter-spacing:.05em;
-}
-
-.result {
-  display:none;
-  padding:28px 8px 16px;
-  animation:reveal .7s ease-out;
-}
-
-.resultName {
-  font-size:clamp(38px,10vw,66px);
-  font-weight:bold;
-  color:var(--gold);
-  margin:12px 0;
-  overflow-wrap:anywhere;
-}
-
-.resultDepartment {
-  font:16px Arial,sans-serif;
-  color:#e7e5d9;
-  margin:8px 0 25px;
-  overflow-wrap:anywhere;
-}
-
-.detailsLabel {
-  font:700 11px Arial,sans-serif;
-  letter-spacing:.2em;
-  color:var(--gold);
-}
-
-.recipientLabel {
-  margin-top:25px;
-}
-
-@keyframes reveal {
-  from{opacity:0;transform:translateY(18px) scale(.94)}
-  to{opacity:1;transform:none}
-}
-
-.error {
-  display:none;
-  color:#ffd1d1;
-  font:14px Arial,sans-serif;
-  padding:15px;
-}
-
-.note {
-  font:11px Arial,sans-serif;
-  color:#c7d6cd;
-  margin-top:16px;
-}
-
-.musicButton {
+.musicButton{
   margin:15px auto 0;
   border:1px solid var(--gold);
   border-radius:30px;
@@ -297,28 +64,11 @@ h1 {
   cursor:pointer;
   letter-spacing:.08em;
 }
+.musicButton:hover{background:#24543e}
+button:disabled{opacity:.6;cursor:wait}
 
-.musicButton:hover {
-  background:#24543e;
-}
-
-button:disabled {
-  opacity:.6;
-  cursor:wait;
-}
-
-@media(max-width:480px) {
-  .scene{height:290px}
-  .tree{font-size:90px}
-  .sock{right:12%}
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*:before,*:after {
-    animation-duration:.01ms!important;
-    animation-iteration-count:1!important;
-  }
-}
+@media(max-width:480px){.scene{height:290px}.tree{font-size:90px}.sock{right:12%}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important}}
 </style>
 </head>
 
@@ -328,19 +78,14 @@ button:disabled {
 
   <div class="kicker">A LITTLE CHRISTMAS MAGIC</div>
   <h1>Secret Santa</h1>
-
-  <div class="sub" id="welcome">
-    Santa is preparing a surprise…
-  </div>
+  <div class="sub" id="welcome">Santa is preparing a surprise…</div>
 
   <!-- BACKGROUND MUSIC -->
-
-<audio id="bgMusic" autoplay loop preload="auto" playsinline>
-  <source
-    src="https://raw.githubusercontent.com/htmhrassistantbot/HTM-Secret-Santa-2026/main/Bobby%20Helms%20Jingle%20Bell%20Rock.mp3"
-    type="audio/mpeg">
-</audio>
-
+  <audio id="bgMusic" loop preload="auto" playsinline>
+    <source
+      src="https://raw.githubusercontent.com/htmhrassistantbot/HTM-Secret-Santa-2026/main/Bobby%20Helms%20Jingle%20Bell%20Rock.mp3"
+      type="audio/mpeg">
+  </audio>
 
   <button class="musicButton" id="musicToggle" onclick="toggleMusic()">
     ♫ PLAY CHRISTMAS MUSIC
@@ -349,13 +94,10 @@ button:disabled {
   <section class="card">
 
     <div id="story">
-
       <div class="scene">
         <div class="moon"></div>
         <div class="window"></div>
-        <div class="fireplace">
-          <div class="fire"></div>
-        </div>
+        <div class="fireplace"><div class="fire"></div></div>
         <div class="tree">🎄</div>
         <div class="sock">🧦</div>
         <div class="santa">🎅</div>
@@ -363,14 +105,10 @@ button:disabled {
         <div class="snow"></div>
       </div>
 
-      <p class="sub">
-        Shhh… Santa is sneaking in to leave your present.
-      </p>
-
+      <p class="sub">Shhh… Santa is sneaking in to leave your present.</p>
     </div>
 
     <div id="giftArea" style="display:none">
-
       <p style="color:var(--gold);font-size:24px;margin-bottom:0">
         Santa left you a present!
       </p>
@@ -383,12 +121,10 @@ button:disabled {
       <p class="sub">
         Tap the gift to discover who you're giving a present to.
       </p>
-
     </div>
 
     <!-- REVEAL RESULT -->
     <div class="result" id="result">
-
       <div style="font-size:55px">✨🎄✨</div>
 
       <div class="kicker">YOUR SECRET SANTA DETAILS</div>
@@ -408,7 +144,6 @@ button:disabled {
       <div class="sub">
         Keep it secret. Make their Christmas magical!
       </div>
-
     </div>
 
     <div class="error" id="error"></div>
@@ -427,20 +162,17 @@ button:disabled {
 // GITHUB PAGES + APPS SCRIPT CONNECTION
 // ==========================================
 
+// If your deployment URL changes, update this address.
 const API_URL =
   "https://script.google.com/macros/s/AKfycbydWYzNror21g-houL-XYi-eS5wOkgrpCz16szLwBgLUelTjg1wz0vA3S8pNivO-J8Ebg/exec";
 
-const TOKEN =
-  new URLSearchParams(window.location.search).get("t") || "";
+// Read participant token from the GitHub Pages URL.
+// Example: ?t=PRIVATE_TOKEN
+const TOKEN = new URLSearchParams(window.location.search).get("t") || "";
 
 let participantReady = false;
 let participantData = null;
 
-// ==========================================
-// JSONP API CONNECTION
-// ==========================================
-
-
 function callAPI(action, callback) {
 
   const callbackName = "secretSantaCallback_" + Date.now();
@@ -448,53 +180,16 @@ function callAPI(action, callback) {
   const script = document.createElement("script");
 
   let finished = false;
-  let timer = null;
 
   const cleanup = () => {
     if (finished) return;
-
     finished = true;
-
-    if (timer) {
-      clearTimeout(timer);
-    }
-
     delete window[callbackName];
     script.remove();
   };
 
   window[callbackName] = function(data) {
-
     cleanup();
-
-    // Temporary diagnostic for Safari
- 
-function callAPI(action, callback) {
-
-  const callbackName = "secretSantaCallback_" + Date.now();
-
-  const script = document.createElement("script");
-
-  let finished = false;
-  let timer = null;
-
-  const cleanup = () => {
-    if (finished) return;
-
-    finished = true;
-
-    if (timer) {
-      clearTimeout(timer);
-    }
-
-    delete window[callbackName];
-    script.remove();
-  };
-
-  window[callbackName] = function(data) {
-
-    cleanup();
-
     callback(data);
   };
 
@@ -507,97 +202,50 @@ function callAPI(action, callback) {
     "&callback=" + encodeURIComponent(callbackName);
 
   script.onerror = function() {
-
-    if (finished) return;
-
     cleanup();
-
     callback({
-      success: false,
-      valid: false,
-      message: "Unable to connect to the Secret Santa server."
+      success:false,
+      valid:false,
+      message:"Unable to connect to the Secret Santa server."
     });
   };
-
-  script.onload = function() {
-
-    if (finished) return;
-
-    cleanup();
-
-    callback({
-      success: false,
-      valid: false,
-      message: "The server response could not be processed."
-    });
-  };
-
-  timer = setTimeout(function() {
-
-    if (finished) return;
-
-    cleanup();
-
-    callback({
-      success: false,
-      valid: false,
-      message: "Secret Santa server timed out."
-    });
-
-  }, 15000);
 
   document.body.appendChild(script);
 }
-
-
 
 // ==========================================
 // BACKGROUND MUSIC
 // ==========================================
 
-const music = document.getElementById("bgMusic");
-const musicButton = document.getElementById("musicToggle");
+const music = document.getElementById('bgMusic');
+const musicButton = document.getElementById('musicToggle');
 
 let musicPlaying = false;
-let musicRetryEnabled = true;
-
-music.volume = 0.35;
-
-function updateMusicButton(text) {
-  musicButton.textContent = text;
-}
-
 
 function playMusic() {
 
   music.volume = 0.35;
-  music.muted = false;
 
   music.play().then(() => {
 
     musicPlaying = true;
-    musicRetryEnabled = false;
-
-    updateMusicButton("♫ MUSIC ON — CLICK TO TURN OFF");
+    musicButton.textContent = "♫ MUSIC ON — CLICK TO TURN OFF";
 
   }).catch(error => {
 
     musicPlaying = false;
-    musicRetryEnabled = true;
+    musicButton.textContent = "♫ PLAY CHRISTMAS MUSIC";
 
-    updateMusicButton("♫ TAP ANYWHERE TO PLAY MUSIC");
-
-    console.log("Browser blocked automatic music playback:", error);
-
+    console.error("Music error:", error);
   });
 }
+
 function stopMusic() {
 
   music.pause();
-
   musicPlaying = false;
 
-  updateMusicButton("♫ MUSIC OFF — CLICK TO PLAY");
+  musicButton.textContent = "♫ MUSIC OFF — CLICK TO PLAY";
 }
 
 function toggleMusic() {
@@ -609,96 +257,59 @@ function toggleMusic() {
   }
 }
 
-// Attempt autoplay immediately when the page opens.
 function initMusic() {
 
   music.volume = 0.35;
-  music.muted = false;
-
-  // Allow retry if browser blocks autoplay.
-  musicRetryEnabled = true;
+  music.load();
 
   music.play().then(() => {
 
     musicPlaying = true;
-    musicRetryEnabled = false;
-
-    updateMusicButton("♫ MUSIC ON — CLICK TO TURN OFF");
+    musicButton.textContent = "♫ MUSIC ON — CLICK TO TURN OFF";
 
   }).catch(error => {
 
     musicPlaying = false;
-    musicRetryEnabled = true;
+    musicButton.textContent = "♫ TAP TO PLAY CHRISTMAS MUSIC";
 
-    updateMusicButton("♫ MUSIC READY — TAP ANYWHERE");
-
-    console.log("Autoplay blocked. Waiting for visitor interaction.");
-
+    console.log("Browser blocked automatic music playback:", error);
   });
 }
-function startMusicAfterInteraction() {
 
-  if (musicPlaying) return;
-
-  music.volume = 0.35;
-  music.muted = false;
-
-  music.play().then(() => {
-
-    musicPlaying = true;
-    musicRetryEnabled = false;
-
-    updateMusicButton("♫ MUSIC ON — CLICK TO TURN OFF");
-
-  }).catch(error => {
-
-    musicPlaying = false;
-    musicRetryEnabled = true;
-
-    console.log("Music playback still blocked:", error);
-
-  });
-}
-document.addEventListener("click", startMusicAfterInteraction);
-document.addEventListener("touchstart", startMusicAfterInteraction, {
-  passive: true
-});
-
-document.addEventListener("keydown", startMusicAfterInteraction);
 // ==========================================
 // ERROR HANDLING
 // ==========================================
 
 function fail(message) {
 
-  document.getElementById("story").style.display = "none";
-  document.getElementById("giftArea").style.display = "none";
+  document.getElementById('story').style.display = 'none';
+  document.getElementById('giftArea').style.display = 'none';
 
-  const el = document.getElementById("error");
+  const el = document.getElementById('error');
 
   el.textContent = message;
-  el.style.display = "block";
+  el.style.display = 'block';
 }
 
 // ==========================================
-// DISPLAY RESULT
+// SHOW ALREADY REVEALED RESULT
 // ==========================================
 
 function showResult(recipient) {
 
   if (!participantData) return;
 
-  document.getElementById("participantName").textContent =
+  document.getElementById('participantName').textContent =
     participantData.name;
 
-  document.getElementById("participantDepartment").textContent =
-    participantData.department || "Not specified";
+  document.getElementById('participantDepartment').textContent =
+    participantData.department || 'Not specified';
 
-  document.getElementById("recipient").textContent = recipient;
+  document.getElementById('recipient').textContent = recipient;
 
-  document.getElementById("story").style.display = "none";
-  document.getElementById("giftArea").style.display = "none";
-  document.getElementById("result").style.display = "block";
+  document.getElementById('story').style.display = 'none';
+  document.getElementById('giftArea').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
 }
 
 // ==========================================
@@ -707,54 +318,45 @@ function showResult(recipient) {
 
 function init() {
 
-  // Attempt to start music immediately.
   initMusic();
 
   if (!TOKEN) {
-
-    fail("Please open your own private Secret Santa link.");
+    fail('Please open your own private Secret Santa link.');
     return;
-
   }
 
   callAPI("participant", function(data) {
 
     if (!data || !data.valid) {
-
-      fail("This private link is invalid. Please contact the organiser.");
+      fail('This private link is invalid. Please contact the organiser.');
       return;
-
     }
 
     participantReady = true;
 
     participantData = {
-      name:data.name,
-      department:data.department || ""
+      name: data.name,
+      department: data.department || ''
     };
 
-    document.getElementById("welcome").textContent =
-      "Welcome, " + data.name + ". Your Christmas surprise is waiting!";
+    document.getElementById('welcome').textContent =
+      'Welcome, ' + data.name + '. Your Christmas surprise is waiting!';
 
-    // If the participant has already revealed,
+    // If the participant has already revealed their recipient,
     // show the same recipient without revealing again.
     if (data.revealed && data.recipient) {
-
       showResult(data.recipient);
       return;
-
     }
 
-    // Original Santa animation timing.
+    // Preserve original Santa animation timing.
     setTimeout(() => {
 
       if (!participantReady) return;
 
-      document.getElementById("story").style.display = "none";
-
-      document.getElementById("giftArea").style.display = "block";
-
-      document.getElementById("openGift").style.display = "block";
+      document.getElementById('story').style.display = 'none';
+      document.getElementById('giftArea').style.display = 'block';
+      document.getElementById('openGift').style.display = 'block';
 
     }, 8200);
 
@@ -769,45 +371,42 @@ function reveal() {
 
   if (!participantReady || !participantData) return;
 
-  // Try music again when the participant opens the present.
+  // Start music again if browser blocked autoplay.
   if (!musicPlaying) {
     playMusic();
   }
 
-  const btn = document.getElementById("openGift");
+  const btn = document.getElementById('openGift');
 
   btn.disabled = true;
-
-  btn.querySelector("span:last-child").textContent = "OPENING…";
+  btn.querySelector('span:last-child').textContent = 'OPENING…';
 
   callAPI("reveal", function(data) {
 
     if (!data || !data.success || !data.recipient) {
 
       btn.disabled = false;
+      btn.querySelector('span:last-child').textContent = 'TRY AGAIN';
 
-      btn.querySelector("span:last-child").textContent = "TRY AGAIN";
-
-      const error = document.getElementById("error");
-
+      const error = document.getElementById('error');
       error.textContent =
         data && data.message
           ? data.message
-          : "Unable to open this present. Please try again.";
+          : 'Unable to open this present. Please try again.';
 
-      error.style.display = "block";
+      error.style.display = 'block';
 
       return;
-
     }
 
+    // Display the assigned recipient.
     showResult(data.recipient);
 
   });
 }
 
 // ==========================================
-// START WEBSITE
+// START
 // ==========================================
 
 init();
